@@ -1,0 +1,108 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = L["CheckoutTitle"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="checkout-wrapper">
+    <header class="checkout-head">
+        <span class="eyebrow">@L["AppName"]</span>
+        <h1 class="checkout-title">@L["CheckoutTitle"]</h1>
+        <div class="title-rule"></div>
+    </header>
+
+    <form asp-action="Index" method="post" class="checkout-layout">
+        @* Left: shipping form *@
+        <section class="checkout-form">
+            <h3 class="section-title">@L["ShippingDetails"]</h3>
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+            <div class="form-field">
+                <label asp-for="ShippingName">@L["FullName"]</label>
+                <input asp-for="ShippingName" />
+                <span asp-validation-for="ShippingName"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="ShippingAddress">@L["Address"]</label>
+                <textarea asp-for="ShippingAddress" rows="3"></textarea>
+                <span asp-validation-for="ShippingAddress"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="ShippingPhone">@L["Phone"]</label>
+                <input asp-for="ShippingPhone" />
+                <span asp-validation-for="ShippingPhone"></span>
+            </div>
+        </section>
+
+        @* Right: order summary *@
+        <aside class="checkout-summary">
+            <h3 class="section-title">@L["OrderSummary"]</h3>
+            <div class="summary-items">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="summary-row">
+                        <span class="s-name">@item.Name <span class="s-qty">×@item.Quantity</span></span>
+                        <span class="s-price">$@item.LineTotal.ToString("0.00")</span>
+                    </div>
+                }
+            </div>
+            <div class="summary-rule"></div>
+            <div class="summary-total-row">
+                <span>@L["Total"]</span>
+                <span class="summary-total-amount">$@Model.Total.ToString("0.00")</span>
+            </div>
+            <button type="submit" class="place-order-btn">@L["PlaceOrder"]</button>
+        </aside>
+    </form>
+</div>
+
+<style>
+    .checkout-wrapper {
+        --ivory:#faf7f2; --charcoal:#2b2723; --gold:#b08d57; --muted:#8a8077;
+        background:var(--ivory); margin:-1.5rem -15px 0; padding:3rem clamp(1rem,5vw,5rem) 5rem;
+        min-height:85vh; font-family:'Jost',sans-serif;
+    }
+    .checkout-head { text-align:center; margin-bottom:3rem; }
+    .eyebrow { font-size:.72rem; letter-spacing:.35em; text-transform:uppercase; color:var(--gold); }
+    .checkout-title { font-family:'Playfair Display',serif; font-style:italic; font-weight:600; font-size:clamp(2.2rem,5vw,3.4rem); color:var(--charcoal); margin:.4rem 0 1rem; }
+    .title-rule { width:60px; height:2px; background:var(--gold); margin:0 auto; opacity:.7; }
+
+    .checkout-layout { display:grid; grid-template-columns:1.5fr 1fr; gap:2.5rem; align-items:start; }
+    @@media (max-width:880px) { .checkout-layout { grid-template-columns:1fr; } }
+
+    .checkout-form, .checkout-summary {
+        background:#fff; border:1px solid #efe8dd; border-radius:4px; padding:2rem;
+        box-shadow:0 14px 35px rgba(43,39,35,.06);
+    }
+    .section-title { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--charcoal); margin:0 0 1.5rem; font-style:italic; }
+    .form-field { display:flex; flex-direction:column; margin-bottom:1.2rem; }
+    .form-field label { font-size:.78rem; letter-spacing:.05em; color:var(--muted); margin-bottom:.4rem; }
+    .form-field input, .form-field textarea {
+        padding:.75rem 1rem; border:1px solid #e2dace; background:#fdfcfa; border-radius:2px;
+        font-family:'Jost',sans-serif; font-size:.92rem; color:var(--charcoal); outline:none; transition:border-color .25s;
+    }
+    .form-field input:focus, .form-field textarea:focus { border-color:var(--gold); }
+    .form-field span { color:#b54b4b; font-size:.76rem; margin-top:.25rem; }
+    .form-error { color:#b54b4b; font-size:.85rem; margin-bottom:1rem; }
+
+    .summary-items { display:flex; flex-direction:column; gap:.7rem; }
+    .summary-row { display:flex; justify-content:space-between; font-size:.9rem; color:var(--charcoal); }
+    .s-qty { color:var(--muted); font-size:.82rem; }
+    .s-price { font-family:'Playfair Display',serif; }
+    .summary-rule { height:1px; background:#efe8dd; margin:1.3rem 0; }
+    .summary-total-row { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem; }
+    .summary-total-row span:first-child { font-size:.78rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+    .summary-total-amount { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--charcoal); font-style:italic; }
+    .place-order-btn {
+        width:100%; background:var(--charcoal); color:var(--ivory); border:none; padding:1rem;
+        letter-spacing:.15em; text-transform:uppercase; font-size:.8rem; cursor:pointer;
+        border-radius:2px; transition:background .25s;
+    }
+    .place-order-btn:hover { background:var(--gold); }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

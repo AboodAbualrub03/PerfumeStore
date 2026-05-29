@@ -1,0 +1,333 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model List<PerfumeStore.Models.Entities.CartItem>
+@{
+    ViewData["Title"] = L["YourCart"].Value;
+    var total = (decimal)(ViewData["Total"] ?? 0m);
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="cart-wrapper">
+    <header class="cart-head">
+        <span class="eyebrow">@L["AppName"]</span>
+        <h1 class="cart-title">@L["YourCart"]</h1>
+        <div class="title-rule"></div>
+    </header>
+
+    @if (!Model.Any())
+    {
+        <div class="cart-empty">
+            <p>@L["EmptyCart"]</p>
+            <a asp-controller="Products" asp-action="Index" class="cart-continue-btn">@L["ContinueShopping"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="cart-items">
+                @foreach (var item in Model)
+                {
+                    <div class="cart-row">
+                        <div class="ci-image">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.Name" />
+                            }
+                            else
+                            {
+                                <div class="ci-placeholder">@(item.Name.Length > 0 ? item.Name.Substring(0, 1) : "?")</div>
+                            }
+                        </div>
+                        <div class="ci-info">
+                            <span class="ci-brand">@item.Brand</span>
+                            <h3 class="ci-name">@item.Name</h3>
+                            <span class="ci-unit">$@item.UnitPrice.ToString("0.00")</span>
+                        </div>
+                        <form asp-action="Update" method="post" class="ci-qty-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="ci-qty" />
+                            <button type="submit" class="ci-update">@L["Update"]</button>
+                        </form>
+                        <div class="ci-line-total">$@item.LineTotal.ToString("0.00")</div>
+                        <form asp-action="Remove" method="post" class="ci-remove-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="ci-remove" title="@L["Remove"]">✕</button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <aside class="cart-summary">
+                <h3 class="summary-title">@L["Subtotal"]</h3>
+                <div class="summary-total">$@total.ToString("0.00")</div>
+                <div class="summary-rule"></div>
+                <a asp-controller="Checkout" asp-action="Index" class="checkout-btn">@L["Checkout"]</a>
+                <a asp-controller="Products" asp-action="Index" class="continue-link">@L["ContinueShopping"]</a>
+            </aside>
+        </div>
+    }
+</div>
+
+<style>
+    .cart-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --gold-soft: #c9b18a;
+        --muted: #8a8077;
+        background: var(--ivory);
+        margin: -1.5rem -15px 0;
+        padding: 3rem clamp(1rem,5vw,5rem) 5rem;
+        min-height: 80vh;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .cart-head {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .eyebrow {
+        font-size: .72rem;
+        letter-spacing: .35em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .cart-title {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: clamp(2.2rem,5vw,3.4rem);
+        color: var(--charcoal);
+        margin: .4rem 0 1rem;
+    }
+
+    .title-rule {
+        width: 60px;
+        height: 2px;
+        background: var(--gold);
+        margin: 0 auto;
+        opacity: .7;
+    }
+
+    .cart-empty {
+        text-align: center;
+        padding: 4rem 1rem;
+    }
+
+        .cart-empty p {
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+
+    .cart-continue-btn {
+        display: inline-block;
+        background: var(--charcoal);
+        color: var(--ivory);
+        padding: .85rem 2.2rem;
+        text-decoration: none;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        border-radius: 2px;
+    }
+
+    .cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    @@media (max-width:880px) {
+        .cart-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .cart-items {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        padding: .5rem 1.5rem;
+    }
+
+    .cart-row {
+        display: grid;
+        grid-template-columns: 80px 1fr auto 90px 40px;
+        gap: 1.2rem;
+        align-items: center;
+        padding: 1.3rem 0;
+        border-bottom: 1px solid #f0e9de;
+    }
+
+        .cart-row:last-child {
+            border-bottom: none;
+        }
+
+    .ci-image {
+        width: 80px;
+        height: 100px;
+        background: #f3ede4;
+        border-radius: 2px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .ci-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .ci-placeholder {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-size: 2rem;
+        color: var(--gold-soft);
+    }
+
+    .ci-brand {
+        font-size: .66rem;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .ci-name {
+        font-family: 'Playfair Display',serif;
+        font-size: 1.1rem;
+        color: var(--charcoal);
+        margin: .2rem 0;
+    }
+
+    .ci-unit {
+        font-size: .85rem;
+        color: var(--muted);
+    }
+
+    .ci-qty-form {
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+    }
+
+    .ci-qty {
+        width: 55px;
+        padding: .4rem;
+        border: 1px solid #e2dace;
+        background: #fff;
+        border-radius: 2px;
+        text-align: center;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .ci-update {
+        background: transparent;
+        border: 1px solid var(--charcoal);
+        color: var(--charcoal);
+        padding: .4rem .7rem;
+        font-size: .7rem;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 2px;
+    }
+
+        .ci-update:hover {
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+
+    .ci-line-total {
+        font-family: 'Playfair Display',serif;
+        font-size: 1.1rem;
+        color: var(--charcoal);
+        text-align: end;
+    }
+
+    .ci-remove-form {
+        display: flex;
+    }
+
+    .ci-remove {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: .3rem;
+    }
+
+        .ci-remove:hover {
+            color: #c0392b;
+        }
+
+    .cart-summary {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        padding: 2rem 1.8rem;
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-title {
+        font-size: .78rem;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 .8rem;
+    }
+
+    .summary-total {
+        font-family: 'Playfair Display',serif;
+        font-size: 2.2rem;
+        color: var(--charcoal);
+        font-style: italic;
+    }
+
+    .summary-rule {
+        height: 1px;
+        background: #efe8dd;
+        margin: 1.5rem 0;
+    }
+
+    .checkout-btn {
+        display: block;
+        text-align: center;
+        background: var(--charcoal);
+        color: var(--ivory);
+        padding: .9rem;
+        text-decoration: none;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        font-size: .78rem;
+        border-radius: 2px;
+        transition: background .25s;
+        margin-bottom: .8rem;
+    }
+
+        .checkout-btn:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+
+    .continue-link {
+        display: block;
+        text-align: center;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: .85rem;
+    }
+
+        .continue-link:hover {
+            color: var(--charcoal);
+        }
+</style>

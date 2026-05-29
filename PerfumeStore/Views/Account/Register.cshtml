@@ -1,0 +1,50 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = L["CreateAccount"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <span class="auth-eyebrow">@L["AppName"]</span>
+        <h1 class="auth-title">@L["CreateAccount"]</h1>
+        <div class="auth-rule"></div>
+
+        <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+            <div class="auth-field">
+                <label asp-for="FullName">@L["FullName"]</label>
+                <input asp-for="FullName" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Email">@L["Email"]</label>
+                <input asp-for="Email" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Password">@L["Password"]</label>
+                <input asp-for="Password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="ConfirmPassword">@L["ConfirmPassword"]</label>
+                <input asp-for="ConfirmPassword" />
+                <span asp-validation-for="ConfirmPassword"></span>
+            </div>
+
+            <button type="submit" class="auth-btn">@L["CreateAccount"]</button>
+        </form>
+
+        <p class="auth-switch">
+            @L["HaveAccount"] <a asp-action="Login">@L["SignIn"]</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

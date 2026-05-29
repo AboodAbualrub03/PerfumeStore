@@ -1,0 +1,27 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.ProductFormViewModel
+@{
+    ViewData["Title"] = L["AddProduct"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="admin-form-wrapper">
+    <div class="admin-form-card">
+        <span class="admin-eyebrow">@L["Dashboard"]</span>
+        <h1 class="admin-form-title">@L["AddProduct"]</h1>
+        <div class="form-rule"></div>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <partial name="_ProductForm" model="Model" />
+            <div class="form-actions">
+                <a asp-action="Index" class="form-cancel">@L["Cancel"]</a>
+                <button type="submit" class="form-submit">@L["Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

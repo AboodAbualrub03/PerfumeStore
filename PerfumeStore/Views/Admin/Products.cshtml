@@ -1,0 +1,260 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model IEnumerable<PerfumeStore.ViewModels.ProductCardViewModel>
+@{
+    ViewData["Title"] = L["ManageProducts"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="admin-wrapper">
+    <header class="admin-head">
+        <div>
+            <span class="admin-eyebrow">@L["Dashboard"]</span>
+            <h1 class="admin-title">@L["ManageProducts"]</h1>
+        </div>
+        <nav class="admin-nav">
+            <a asp-action="Index" class="admin-nav-link">@L["Overview"]</a>
+            <a asp-action="Products" class="admin-nav-link active">@L["ManageProducts"]</a>
+            <a asp-action="Orders" class="admin-nav-link">@L["ManageOrders"]</a>
+            <a asp-action="Create" class="admin-add-btn">+ @L["AddProduct"]</a>
+        </nav>
+    </header>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>@L["Image"]</th>
+                    <th>@L["ProductName"]</th>
+                    <th>@L["Brand"]</th>
+                    <th>@L["Category"]</th>
+                    <th>@L["Price"]</th>
+                    <th>@L["Stock"]</th>
+                    <th>@L["IsActive"]</th>
+                    <th>@L["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(p.ImageUrl))
+                            {
+                                <img src="@p.ImageUrl" alt="@p.Name" class="admin-thumb" />
+                            }
+                            else
+                            {
+                                <div class="admin-thumb-placeholder">@(p.Name.Length > 0 ? p.Name.Substring(0, 1) : "?")</div>
+                            }
+                        </td>
+                        <td class="fw-name">@p.Name</td>
+                        <td>@p.Brand</td>
+                        <td>@p.CategoryName</td>
+                        <td>$@p.Price.ToString("0.00")</td>
+                        <td>@(p.InStock? L["Active"].Value : L["OutOfStock"].Value)</td>
+                        <td>
+                            <span class="badge-status @(p.InStock ? "active" : "inactive")">
+                                @(p.InStock ? "●" : "○")
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="act-edit">@L["Edit"]</a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('@L["ConfirmDelete"].Value');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="act-delete">@L["Delete"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .admin-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --muted: #8a8077;
+        background: var(--ivory);
+        padding: 2.5rem clamp(1rem,4vw,3.5rem) 4rem;
+        min-height: 85vh;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .admin-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2.2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .admin-eyebrow {
+        font-size: .7rem;
+        letter-spacing: .3em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .admin-title {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: 2.3rem;
+        color: var(--charcoal);
+        margin: .2rem 0 0;
+    }
+
+    .admin-nav {
+        display: flex;
+        gap: .4rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .admin-nav-link {
+        padding: .5rem 1.2rem;
+        border: 1px solid #efe8dd;
+        color: var(--charcoal);
+        text-decoration: none;
+        font-size: .75rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        border-radius: 2px;
+        background: #fff;
+        transition: all .25s;
+    }
+
+        .admin-nav-link:hover {
+            background: var(--gold);
+            color: #fff;
+            border-color: var(--gold);
+        }
+
+        .admin-nav-link.active {
+            background: var(--charcoal);
+            color: var(--ivory);
+            border-color: var(--charcoal);
+        }
+
+    .admin-add-btn {
+        background: var(--charcoal);
+        color: var(--ivory);
+        padding: .6rem 1.4rem;
+        text-decoration: none;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-size: .75rem;
+        border-radius: 2px;
+        transition: background .25s;
+        margin-inline-start: .5rem;
+    }
+
+        .admin-add-btn:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+
+    .admin-table-wrap {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(43,39,35,.06);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .admin-table thead {
+            background: #f3ede4;
+        }
+
+        .admin-table th {
+            text-align: start;
+            padding: 1rem 1.2rem;
+            font-size: .72rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .admin-table td {
+            padding: .9rem 1.2rem;
+            border-top: 1px solid #f0e9de;
+            font-size: .9rem;
+            color: var(--charcoal);
+            vertical-align: middle;
+        }
+
+    .fw-name {
+        font-weight: 500;
+    }
+
+    .admin-thumb {
+        width: 46px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    .admin-thumb-placeholder {
+        width: 46px;
+        height: 60px;
+        background: #f3ede4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        color: var(--gold);
+        border-radius: 2px;
+    }
+
+    .badge-status.active {
+        color: #4a8a5c;
+        font-size: 1.1rem;
+    }
+
+    .badge-status.inactive {
+        color: #c0392b;
+        font-size: 1.1rem;
+    }
+
+    .actions-cell {
+        white-space: nowrap;
+    }
+
+    .act-edit {
+        color: var(--gold);
+        text-decoration: none;
+        margin-inline-end: 1rem;
+        font-size: .85rem;
+    }
+
+        .act-edit:hover {
+            text-decoration: underline;
+        }
+
+    .act-delete {
+        background: none;
+        border: none;
+        color: #c0392b;
+        cursor: pointer;
+        font-size: .85rem;
+        font-family: 'Jost',sans-serif;
+        padding: 0;
+    }
+
+        .act-delete:hover {
+            text-decoration: underline;
+        }
+</style>

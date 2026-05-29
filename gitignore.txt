@@ -1,0 +1,36 @@
+## Build results
+[Dd]ebug/
+[Rr]elease/
+bin/
+obj/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## NuGet
+packages/
+*.nupkg
+
+## Database
+*.mdf
+*.ldf
+
+## Logs
+*.log
+logs/
+
+## User secrets / env
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Uploaded images (optional — see below)
+wwwroot/images/products/*
+!wwwroot/images/products/.gitkeep

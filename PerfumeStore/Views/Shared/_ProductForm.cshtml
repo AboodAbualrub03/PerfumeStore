@@ -1,0 +1,75 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.ProductFormViewModel
+
+<div class="form-grid">
+    <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+    <div class="form-field span-2">
+        <label asp-for="Name">@L["ProductName"]</label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name"></span>
+    </div>
+
+    <div class="form-field span-2">
+        <label asp-for="Description">@L["Description"]</label>
+        <textarea asp-for="Description" rows="3"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Brand">@L["Brand"]</label>
+        <input asp-for="Brand" />
+        <span asp-validation-for="Brand"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="CategoryId">@L["Category"]</label>
+        <select asp-for="CategoryId" asp-items="Model.Categories"></select>
+        <span asp-validation-for="CategoryId"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Gender">@L["Gender"]</label>
+        <select asp-for="Gender">
+            <option value="">—</option>
+            <option value="Men">@L["Men"]</option>
+            <option value="Women">@L["Women"]</option>
+            <option value="Unisex">@L["Unisex"]</option>
+        </select>
+        <span asp-validation-for="Gender"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="VolumeMl">@L["VolumeMl"]</label>
+        <input asp-for="VolumeMl" />
+        <span asp-validation-for="VolumeMl"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Price">@L["Price"]</label>
+        <input asp-for="Price" />
+        <span asp-validation-for="Price"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="StockQuantity">@L["Stock"]</label>
+        <input asp-for="StockQuantity" />
+        <span asp-validation-for="StockQuantity"></span>
+    </div>
+
+    <div class="form-field span-2">
+        <label asp-for="ImageFile">@L["Image"]</label>
+        <input asp-for="ImageFile" type="file" accept="image/*" />
+        <span asp-validation-for="ImageFile"></span>
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="current" class="form-current-img" />
+        }
+    </div>
+
+    <div class="form-field form-check-field span-2">
+        <input asp-for="IsActive" type="checkbox" />
+        <label asp-for="IsActive">@L["IsActive"]</label>
+    </div>
+</div>

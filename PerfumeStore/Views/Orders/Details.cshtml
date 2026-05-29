@@ -1,0 +1,248 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = $"{L["OrderNumber"].Value}{Model.Id}";
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="od-wrapper">
+    <header class="od-head">
+        <span class="eyebrow">@L["OrderConfirmation"]</span>
+        <h1 class="od-title">@L["OrderNumber"]@Model.Id</h1>
+        <span class="status-badge status-@Model.Status.ToString().ToLower()">@L[Model.Status.ToString()]</span>
+    </header>
+
+    <div class="od-grid">
+        <section class="od-card">
+            <h3>@L["Items"]</h3>
+            <table class="od-table">
+                <thead>
+                    <tr><th>@L["Product"]</th><th>@L["Quantity"]</th><th>@L["Price"]</th><th>@L["Total"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="li-name">@line.ProductName</div>
+                                <div class="li-brand">@line.Brand</div>
+                            </td>
+                            <td>@line.Quantity</td>
+                            <td>$@line.UnitPrice.ToString("0.00")</td>
+                            <td class="li-total">$@line.LineTotal.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="od-total-row">
+                <span>@L["OrderTotal"]</span>
+                <span class="od-total-amount">$@Model.TotalAmount.ToString("0.00")</span>
+            </div>
+        </section>
+
+        <aside class="od-card">
+            <h3>@L["ShippingDetails"]</h3>
+            <div class="od-meta">
+                <div><span>@L["FullName"]</span><strong>@Model.ShippingName</strong></div>
+                <div><span>@L["Address"]</span><strong>@Model.ShippingAddress</strong></div>
+                <div><span>@L["Phone"]</span><strong>@Model.ShippingPhone</strong></div>
+                <div><span>@L["OrderDate"]</span><strong>@Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</strong></div>
+            </div>
+            <a asp-action="Index" class="od-back">← @L["MyOrders"]</a>
+        </aside>
+    </div>
+</div>
+
+<style>
+    .od-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --muted: #8a8077;
+        background: var(--ivory);
+        margin: -1.5rem -15px 0;
+        padding: 3rem clamp(1rem,5vw,5rem) 5rem;
+        min-height: 85vh;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .od-head {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+        font-size: .72rem;
+        letter-spacing: .3em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .od-title {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: 2.4rem;
+        color: var(--charcoal);
+        margin: .3rem 0 .8rem;
+    }
+
+    .od-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    @@media (max-width:880px) {
+        .od-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .od-card {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        padding: 1.8rem;
+        box-shadow: 0 12px 35px rgba(43,39,35,.06);
+    }
+
+        .od-card h3 {
+            font-family: 'Playfair Display',serif;
+            font-size: 1.25rem;
+            font-style: italic;
+            color: var(--charcoal);
+            margin: 0 0 1.2rem;
+        }
+
+    .od-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .od-table th {
+            text-align: start;
+            padding: .7rem 0;
+            font-size: .7rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+            border-bottom: 1px solid #f0e9de;
+        }
+
+        .od-table td {
+            padding: .9rem 0;
+            border-bottom: 1px solid #f0e9de;
+            font-size: .9rem;
+            color: var(--charcoal);
+        }
+
+    .li-name {
+        font-weight: 500;
+    }
+
+    .li-brand {
+        font-size: .7rem;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-top: .15rem;
+    }
+
+    .li-total {
+        font-family: 'Playfair Display',serif;
+    }
+
+    .od-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 1.3rem;
+        margin-top: .5rem;
+    }
+
+        .od-total-row span:first-child {
+            font-size: .8rem;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+    .od-total-amount {
+        font-family: 'Playfair Display',serif;
+        font-size: 1.8rem;
+        color: var(--charcoal);
+        font-style: italic;
+    }
+
+    .od-meta {
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .od-meta > div {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+        }
+
+        .od-meta span {
+            font-size: .72rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .od-meta strong {
+            font-weight: 500;
+            color: var(--charcoal);
+        }
+
+    .od-back {
+        color: var(--gold);
+        text-decoration: none;
+        font-size: .85rem;
+    }
+
+        .od-back:hover {
+            text-decoration: underline;
+        }
+
+    .status-badge {
+        display: inline-block;
+        padding: .35rem .9rem;
+        border-radius: 12px;
+        font-size: .72rem;
+        letter-spacing: .05em;
+    }
+
+    .status-pending {
+        background: #fef3e2;
+        color: #a86b1b;
+    }
+
+    .status-processing {
+        background: #e2eef8;
+        color: #1f5d8c;
+    }
+
+    .status-shipped {
+        background: #e8e2f8;
+        color: #5a3da0;
+    }
+
+    .status-delivered {
+        background: #e2f3e6;
+        color: #2b6e3a;
+    }
+
+    .status-cancelled {
+        background: #f8e2e2;
+        color: #a52a2a;
+    }
+</style>

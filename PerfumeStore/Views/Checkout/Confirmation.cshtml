@@ -1,0 +1,158 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.OrderDetailsViewModel
+@{
+    ViewData["Title"] = L["OrderConfirmation"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="confirm-wrapper">
+    <div class="confirm-card">
+        <div class="confirm-icon">✓</div>
+        <span class="eyebrow">@L["OrderConfirmation"]</span>
+        <h1 class="confirm-title">@L["OrderPlaced"]</h1>
+        <p class="confirm-thanks">@L["ThankYou"]</p>
+        <div class="confirm-rule"></div>
+
+        <div class="confirm-meta">
+            <div><span>@L["OrderNumber"]</span><strong>#@Model.Id</strong></div>
+            <div><span>@L["OrderDate"]</span><strong>@Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</strong></div>
+            <div><span>@L["OrderTotal"]</span><strong>$@Model.TotalAmount.ToString("0.00")</strong></div>
+        </div>
+
+        <div class="confirm-actions">
+            <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="btn-primary">@L["ViewDetails"]</a>
+            <a asp-controller="Products" asp-action="Index" class="btn-secondary">@L["ContinueShopping"]</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .confirm-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --muted: #8a8077;
+        background: var(--ivory);
+        margin: -1.5rem -15px 0;
+        padding: 4rem 1rem;
+        min-height: 85vh;
+        display: flex;
+        justify-content: center;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .confirm-card {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        padding: 3.5rem 2.5rem;
+        max-width: 520px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 18px 45px rgba(43,39,35,.07);
+    }
+
+    .confirm-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        margin: 0 auto 1.5rem;
+    }
+
+    .eyebrow {
+        font-size: .72rem;
+        letter-spacing: .3em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .confirm-title {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: 1.8rem;
+        color: var(--charcoal);
+        margin: .4rem 0 .5rem;
+    }
+
+    .confirm-thanks {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .confirm-rule {
+        width: 50px;
+        height: 2px;
+        background: var(--gold);
+        margin: 0 auto 1.8rem;
+        opacity: .7;
+    }
+
+    .confirm-meta {
+        display: flex;
+        flex-direction: column;
+        gap: .7rem;
+        margin-bottom: 2rem;
+        text-align: start;
+    }
+
+        .confirm-meta > div {
+            display: flex;
+            justify-content: space-between;
+            font-size: .9rem;
+            color: var(--charcoal);
+        }
+
+        .confirm-meta span {
+            color: var(--muted);
+        }
+
+        .confirm-meta strong {
+            font-family: 'Playfair Display',serif;
+            font-weight: 600;
+        }
+
+    .confirm-actions {
+        display: flex;
+        gap: .8rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: .75rem 1.6rem;
+        text-decoration: none;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        font-size: .76rem;
+        border-radius: 2px;
+        transition: all .25s;
+    }
+
+    .btn-primary {
+        background: var(--charcoal);
+        color: var(--ivory);
+    }
+
+        .btn-primary:hover {
+            background: var(--gold);
+            color: #fff;
+        }
+
+    .btn-secondary {
+        border: 1px solid var(--charcoal);
+        color: var(--charcoal);
+    }
+
+        .btn-secondary:hover {
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+</style>

@@ -1,0 +1,204 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model IEnumerable<PerfumeStore.ViewModels.OrderListItemViewModel>
+@{
+    ViewData["Title"] = L["MyOrders"].Value;
+}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="orders-wrapper">
+    <header class="orders-head">
+        <span class="eyebrow">@L["AppName"]</span>
+        <h1 class="orders-title">@L["MyOrders"]</h1>
+        <div class="title-rule"></div>
+    </header>
+
+    @if (!Model.Any())
+    {
+        <div class="orders-empty">
+            <p>@L["NoOrders"]</p>
+            <a asp-controller="Products" asp-action="Index" class="empty-btn">@L["ContinueShopping"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="orders-table-wrap">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>@L["OrderNumber"]</th>
+                        <th>@L["OrderDate"]</th>
+                        <th>@L["Items"]</th>
+                        <th>@L["OrderTotal"]</th>
+                        <th>@L["OrderStatus"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="o-id">#@o.Id</td>
+                            <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                            <td>@o.ItemCount</td>
+                            <td class="o-total">$@o.TotalAmount.ToString("0.00")</td>
+                            <td><span class="status-badge status-@o.Status.ToString().ToLower()">@L[o.Status.ToString()]</span></td>
+                            <td><a asp-action="Details" asp-route-id="@o.Id" class="o-link">@L["ViewDetails"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .orders-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --muted: #8a8077;
+        background: var(--ivory);
+        margin: -1.5rem -15px 0;
+        padding: 3rem clamp(1rem,5vw,5rem) 5rem;
+        min-height: 85vh;
+        font-family: 'Jost',sans-serif;
+    }
+
+    .orders-head {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .eyebrow {
+        font-size: .72rem;
+        letter-spacing: .35em;
+        text-transform: uppercase;
+        color: var(--gold);
+    }
+
+    .orders-title {
+        font-family: 'Playfair Display',serif;
+        font-style: italic;
+        font-weight: 600;
+        font-size: clamp(2.2rem,5vw,3.4rem);
+        color: var(--charcoal);
+        margin: .4rem 0 1rem;
+    }
+
+    .title-rule {
+        width: 60px;
+        height: 2px;
+        background: var(--gold);
+        margin: 0 auto;
+        opacity: .7;
+    }
+
+    .orders-empty {
+        text-align: center;
+        padding: 4rem 1rem;
+    }
+
+        .orders-empty p {
+            font-size: 1.1rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+
+    .empty-btn {
+        display: inline-block;
+        background: var(--charcoal);
+        color: var(--ivory);
+        padding: .85rem 2.2rem;
+        text-decoration: none;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        border-radius: 2px;
+    }
+
+    .orders-table-wrap {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(43,39,35,.06);
+    }
+
+    .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .orders-table thead {
+            background: #f3ede4;
+        }
+
+        .orders-table th {
+            text-align: start;
+            padding: 1rem 1.2rem;
+            font-size: .72rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .orders-table td {
+            padding: 1rem 1.2rem;
+            border-top: 1px solid #f0e9de;
+            font-size: .92rem;
+            color: var(--charcoal);
+        }
+
+    .o-id {
+        font-family: 'Playfair Display',serif;
+        font-weight: 600;
+    }
+
+    .o-total {
+        font-family: 'Playfair Display',serif;
+    }
+
+    .o-link {
+        color: var(--gold);
+        text-decoration: none;
+        font-size: .85rem;
+    }
+
+        .o-link:hover {
+            text-decoration: underline;
+        }
+
+    .status-badge {
+        padding: .3rem .8rem;
+        border-radius: 12px;
+        font-size: .72rem;
+        letter-spacing: .05em;
+    }
+
+    .status-pending {
+        background: #fef3e2;
+        color: #a86b1b;
+    }
+
+    .status-processing {
+        background: #e2eef8;
+        color: #1f5d8c;
+    }
+
+    .status-shipped {
+        background: #e8e2f8;
+        color: #5a3da0;
+    }
+
+    .status-delivered {
+        background: #e2f3e6;
+        color: #2b6e3a;
+    }
+
+    .status-cancelled {
+        background: #f8e2e2;
+        color: #a52a2a;
+    }
+</style>

@@ -1,0 +1,6 @@
+﻿@model PerfumeStore.ViewModels.OrderDetailsViewModel
+@{
+    Layout = "_Layout";
+}
+@* Reuse the customer-facing Order Details view *@
+@await Html.PartialAsync("~/Views/Orders/Details.cshtml", Model)

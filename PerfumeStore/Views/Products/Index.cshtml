@@ -1,0 +1,311 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> L
+@model PerfumeStore.ViewModels.ProductListViewModel
+@{
+    ViewData["Title"] = L["OurCollection"].Value;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<div class="collection-wrapper">
+    <header class="collection-header">
+        <span class="eyebrow">@L["AppName"]</span>
+        <h1 class="collection-title">@L["OurCollection"]</h1>
+        <div class="title-rule"></div>
+    </header>
+
+    @* ── Filter bar ── *@
+    <form method="get" asp-action="Index" class="filter-bar">
+        <input type="text" name="searchTerm" value="@Model.SearchTerm"
+               placeholder="@L["Search"]" class="filter-input" />
+
+        <select name="categoryId" class="filter-select">
+            <option value="">@L["AllCategories"]</option>
+            @foreach (var cat in Model.Categories)
+            {
+                if (Model.CategoryId == cat.Id)
+                {
+                    <option value="@cat.Id" selected>@cat.Name</option>
+                }
+                else
+                {
+                    <option value="@cat.Id">@cat.Name</option>
+                }
+            }
+        </select>
+
+        <select name="gender" class="filter-select">
+            <option value="">@L["AllGenders"]</option>
+            <option value="Men" selected="@(Model.Gender == "Men")">@L["Men"]</option>
+            <option value="Women" selected="@(Model.Gender == "Women")">@L["Women"]</option>
+            <option value="Unisex" selected="@(Model.Gender == "Unisex")">@L["Unisex"]</option>
+        </select>
+
+        <button type="submit" class="filter-btn">@L["Filter"]</button>
+    </form>
+
+    @* ── Product grid ── *@
+    @if (!Model.Products.Any())
+    {
+        <p class="no-products">@L["NoProducts"]</p>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var p in Model.Products)
+            {
+                <article class="product-card">
+                    <div class="card-image">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" alt="@p.Name" />
+                        }
+                        else
+                        {
+                            <div class="image-placeholder">@p.Name.Substring(0, 1)</div>
+                        }
+                        @if (!p.InStock)
+                        {
+                            <span class="stock-badge">@L["OutOfStock"]</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <span class="card-brand">@p.Brand</span>
+                        <h3 class="card-name">@p.Name</h3>
+                        <span class="card-meta">@p.VolumeMl ml · @p.CategoryName</span>
+                        <div class="card-footer">
+                            <span class="card-price">$@p.Price.ToString("0.00")</span>
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="add-btn" @(p.InStock ? "" : "disabled")>@L["AddToCart"]</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .collection-wrapper {
+        --ivory: #faf7f2;
+        --charcoal: #2b2723;
+        --gold: #b08d57;
+        --gold-soft: #c9b18a;
+        --muted: #8a8077;
+        background: var(--ivory);
+        margin: -1.5rem -15px 0;
+        padding: 3.5rem clamp(1rem, 5vw, 5rem) 5rem;
+        min-height: 80vh;
+        font-family: 'Jost', sans-serif;
+    }
+
+    .collection-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .eyebrow {
+        font-size: .72rem;
+        letter-spacing: .35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 500;
+    }
+
+    .collection-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        color: var(--charcoal);
+        margin: .4rem 0 1rem;
+        font-style: italic;
+    }
+
+    .title-rule {
+        width: 60px;
+        height: 2px;
+        background: var(--gold);
+        margin: 0 auto;
+        opacity: .7;
+    }
+
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        justify-content: center;
+        margin-bottom: 3rem;
+    }
+
+    .filter-input, .filter-select {
+        padding: .7rem 1.1rem;
+        border: 1px solid #e2dace;
+        background: #fff;
+        font-family: 'Jost', sans-serif;
+        font-size: .9rem;
+        color: var(--charcoal);
+        border-radius: 2px;
+        outline: none;
+        transition: border-color .25s;
+    }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--gold);
+        }
+
+    .filter-input {
+        min-width: 220px;
+    }
+
+    .filter-btn {
+        padding: .7rem 1.8rem;
+        background: var(--charcoal);
+        color: var(--ivory);
+        border: none;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        font-size: .78rem;
+        cursor: pointer;
+        border-radius: 2px;
+        transition: background .25s;
+    }
+
+        .filter-btn:hover {
+            background: var(--gold);
+        }
+
+    .product-grid {
+        display: grid;
+        gap: 2rem;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+
+    .product-card {
+        background: #fff;
+        border: 1px solid #efe8dd;
+        border-radius: 3px;
+        overflow: hidden;
+        transition: transform .35s ease, box-shadow .35s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(43, 39, 35, .12);
+        }
+
+    .card-image {
+        position: relative;
+        aspect-ratio: 3/4;
+        background: #f3ede4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .image-placeholder {
+        font-family: 'Playfair Display', serif;
+        font-size: 4rem;
+        font-style: italic;
+        color: var(--gold-soft);
+    }
+
+    .stock-badge {
+        position: absolute;
+        top: 12px;
+        inset-inline-start: 12px;
+        background: rgba(43,39,35,.85);
+        color: #fff;
+        font-size: .65rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        padding: .3rem .7rem;
+        border-radius: 2px;
+    }
+
+    .card-body {
+        padding: 1.3rem 1.3rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .card-brand {
+        font-size: .68rem;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: .35rem;
+    }
+
+    .card-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.25rem;
+        color: var(--charcoal);
+        margin: 0 0 .3rem;
+        font-weight: 600;
+    }
+
+    .card-meta {
+        font-size: .82rem;
+        color: var(--muted);
+        margin-bottom: 1.2rem;
+    }
+
+    .card-footer {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+    }
+
+    .card-price {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        color: var(--charcoal);
+    }
+
+    .add-btn {
+        background: transparent;
+        border: 1px solid var(--charcoal);
+        color: var(--charcoal);
+        padding: .5rem .95rem;
+        font-size: .72rem;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 2px;
+        transition: all .25s;
+        font-family: 'Jost', sans-serif;
+    }
+
+        .add-btn:hover:not(:disabled) {
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+
+        .add-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    .no-products {
+        text-align: center;
+        color: var(--muted);
+        font-size: 1.1rem;
+        padding: 3rem;
+    }
+</style>
